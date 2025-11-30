@@ -364,3 +364,118 @@
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payment - user plug</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #070707;
+    color: #e6e6e6;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .container {
+    background: #141414;
+    padding: 30px;
+    border-radius: 12px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 18px rgba(255,255,255,0.1);
+  }
+  h1 {
+    margin-bottom: 20px;
+  }
+  p {
+    margin: 10px 0;
+  }
+  input, button {
+    padding: 12px;
+    margin-top: 10px;
+    width: 100%;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+  }
+  input {
+    background: #1a1a1a;
+    color: #eee;
+  }
+  button {
+    background: #9c27b0;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:hover {
+    background: #7b1fa2;
+  }
+  #credentials {
+    margin-top: 20px;
+    background: #0f0f0f;
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+    white-space: pre-wrap;
+    font-family: monospace;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Complete Your Payment</h1>
+  <div id="purchase-info"></div>
+  <p>Please send your crypto payment to one of these wallets:</p>
+  <p><strong>BTC Wallet:</strong> bc1q8esxg0y7u67elcv24qc32a33rps8m7ds2x0k49</p>
+  <p><strong>ETH Wallet:</strong> 0x4A24E8e086077b4892Fba5Bf27c050e02a3fc3E9</p>
+  <p>After payment, come back here and enter your username to receive credentials.</p>
+  <input id="usernameInput" placeholder="Enter your purchased username" />
+  <button onclick="checkDelivery()">Get Credentials</button>
+
+  <div id="credentials"></div>
+</div>
+
+<script>
+  const STORAGE_KEYS = {
+    deliveries: 'deliveries',
+    usernames: 'usernames'
+  };
+
+  // Show which username is being purchased
+  const purchase = localStorage.getItem('currentPurchase');
+  const infoDiv = document.getElementById('purchase-info');
+  if (purchase) {
+    infoDiv.textContent = `Purchasing: ${purchase}`;
+  } else {
+    infoDiv.textContent = 'No purchase info found.';
+  }
+
+  function checkDelivery() {
+    const username = document.getElementById('usernameInput').value.trim();
+    if (!username) {
+      alert('Please enter your purchased username');
+      return;
+    }
+
+    const deliveries = JSON.parse(localStorage.getItem(STORAGE_KEYS.deliveries)) || {};
+    if (deliveries[username] && deliveries[username].delivered) {
+      const cred = deliveries[username];
+      const credDiv = document.getElementById('credentials');
+      credDiv.style.display = 'block';
+      credDiv.textContent = `Credentials for ${username}:\nEmail: ${cred.email}\nPassword: ${cred.password}`;
+    } else {
+      alert('No credentials found for this username yet. Please confirm payment with the admin.');
+    }
+  }
+</script>
+</body>
+</html>
